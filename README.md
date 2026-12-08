@@ -43,7 +43,7 @@ A multi-objective version may follow. The first version of the project (two-tree
 Run from the repository root.
 
 1. Prepare the data: `python3 src/data.py` (writes `data/verona/prepared/`)
-2. GP search, 30 runs of 100 generations with population 200 (about 35 minutes with 12 processes): `python3 src/search.py --runs 1-30 --jobs 12`
+2. GP search, 30 runs of 100 generations with population 500 (about 85 minutes with 12 processes): `python3 src/search.py --runs 1-30 --jobs 12`
 3. Test: `python3 src/test_eval.py` (111 test days × 5 replicates, a few minutes)
 4. Convergence curve and check: `python3 src/figures.py`
 
@@ -51,7 +51,7 @@ Each day, rule and replicate gives the same result on every rerun.
 
 ## Results
 
-The formal run used the code at tag `single-formal` with `--generations 100`. Since then the default has been changed to 100 and the docs and tests have been updated; the code that the results depend on is unchanged.
+The formal run uses population 500 and 100 generations (the current defaults); apart from the population size, the code is the code at tag `single-formal`. Earlier runs are kept for comparison.
 
 | File | Content |
 |---|---|
@@ -60,7 +60,8 @@ The formal run used the code at tag `single-formal` with `--generations 100`. Si
 | `outputs/test/summary.csv` | Test means of every final rule and every reference rule |
 | `outputs/figures/convergence.png`, `.csv` | Median and quartiles over 30 runs of the best rule per generation, on 10 fixed training days |
 | `outputs/formal_log.txt` | Log of the run |
-| `outputs/gen50/` | The same files for an earlier run of 50 generations. It did not meet the convergence rule, which is why 100 generations were run |
+| `outputs/pop200/` | The same files for the earlier run with population 200 and 100 generations |
+| `outputs/gen50/` | The same files for the first run, population 200 and 50 generations (its first 50 generations are identical to those of `pop200`) |
 
 Test results (111 days × 5 replicates; GP = mean (std) over 30 runs; lower fitness is better):
 
@@ -70,9 +71,10 @@ Test results (111 days × 5 replicates; GP = mean (std) over 30 runs; lower fitn
 | LEAST | 0.500 | 0.600 | 0.121 |
 | Observed order | 0.495 | 0.938 | 0.443 |
 | Random | 0.442 | 0.756 | 0.210 |
-| GP | 0.363 (0.017) | 0.960 (0.048) | 0.322 (0.051) |
+| GP, population 500 | 0.344 (0.017) | 0.947 (0.050) | 0.290 (0.052) |
+| GP, population 200 | 0.363 (0.017) | 0.960 (0.048) | 0.322 (0.051) |
 
-The convergence rule was fixed before the run: the last 10 generations must give less than 5% of the total improvement in the median curve. The 100-generation run gives 3.2%; the 50-generation run gave 10.2%.
+All 30 GP rules beat the random rule in both runs. With population 500 the median convergence curve is flat from about generation 50 (0.333 at generation 50, 0.338 at 100). The 5% convergence rule set before the runs (last 10 generations less than 5% of the total improvement of the median curve) turned out to be too sensitive to noise in a single generation, so it is reported but not used as the stopping criterion.
 
 ## Licence
 

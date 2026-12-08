@@ -29,3 +29,5 @@ outputs/test/scores.csv
 .tmp.drivedownload/
 outputs/gen50/search/run_*.csv
 outputs/gen50/test/scores.csv
+outputs/pop200/search/run_*.csv
+outputs/pop200/test/scores.csv

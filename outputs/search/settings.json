@@ -1,5 +1,5 @@
 {
-  "population": 200,
+  "population": 500,
   "generations": 100,
   "tournament": 7,
   "elites": 10,
