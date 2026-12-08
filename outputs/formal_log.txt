@@ -1,0 +1,50 @@
+Tue Dec  8 13:24:42 NZDT 2026
+code a60a269 tag single-formal, generations 100 (50-gen run archived in outputs/gen50)
+ run  train_fitness  last_instance_fitness  best_size
+   1       0.364140               0.364088         63
+   2       0.355917               0.331289         55
+   3       0.375575               0.472001         31
+   4       0.329432               0.410443         73
+   5       0.358908               0.311395         31
+   6       0.375308               0.471186         73
+   7       0.343798               0.402367         61
+   8       0.342476               0.288669         69
+   9       0.381896               0.365820         25
+  10       0.318605               0.350201         43
+  11       0.352726               0.243322         33
+  12       0.371547               0.300787         61
+  13       0.360320               0.356750         41
+  14       0.383326               0.441343          9
+  15       0.358957               0.349096         59
+  16       0.368095               0.335186         37
+  17       0.323561               0.445648         59
+  18       0.374574               0.373185         45
+  19       0.367849               0.283149         53
+  20       0.341852               0.394751         25
+  21       0.374923               0.372128         51
+  22       0.363786               0.392226         53
+  23       0.346814               0.324497         41
+  24       0.341715               0.258662         85
+  25       0.367907               0.386166         51
+  26       0.342225               0.286698         33
+  27       0.374970               0.354062         47
+  28       0.371051               0.358874         31
+  29       0.376231               0.394939         33
+  30       0.363330               0.443749         55
+                fitness  mean_R   G_hat  completion
+rule                                               
+POP              0.5029  1.1520  0.6582      0.9530
+LEAST            0.4996  0.6004  0.1208      0.9096
+observed order   0.4952  0.9381  0.4429      0.9383
+random           0.4416  0.7563  0.2097      0.9173
+
+GP final rules over 30 runs (mean (std) and median [quartiles] of the per-run test means):
+  fitness    mean 0.3626 (0.0171)   median 0.3667 [0.3500, 0.3760]
+  mean_R     mean 0.9599 (0.0483)   median 0.9663 [0.9264, 0.9944]
+  G_hat      mean 0.3222 (0.0514)   median 0.3344 [0.2812, 0.3626]
+  completion mean 0.9415 (0.0071)   median 0.9421 [0.9357, 0.9470]
+median monitor fitness: generation 0 0.4057, generation 100 0.3520
+improvement over the run 0.0537; over the last 10 generations 0.0017 (3.2% of it) -> converged
+runs meeting the rule on their own: 17 of 30
+wrote outputs/figures/convergence.png
+Tue Dec  8 14:01:18 NZDT 2026

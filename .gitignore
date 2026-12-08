@@ -27,3 +27,5 @@ outputs/test/scores.csv
 # Google Drive sync temp files
 .tmp.driveupload/
 .tmp.drivedownload/
+outputs/gen50/search/run_*.csv
+outputs/gen50/test/scores.csv

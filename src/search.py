@@ -26,7 +26,7 @@ import rule
 import sim
 
 OUT = Path(__file__).resolve().parents[1] / "outputs" / "search"
-SETTINGS = {"population": 200, "generations": 50, "tournament": 7, "elites": 10,
+SETTINGS = {"population": 200, "generations": 100, "tournament": 7, "elites": 10,
             "crossover": 0.8, "mutation": 0.15, "reproduction": 0.05, "max_height": 7,
             "weights": (0.5, 0.5), "monitor_days": 10, "monitor_replicate": 1000,
             "final_top": 10, "final_replicate": 1000,

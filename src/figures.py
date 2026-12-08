@@ -3,8 +3,8 @@ Convergence curve and the test result table.
 
 Run from the repository root after search.py and test_eval.py:  python3 src/figures.py
 Writes outputs/figures/convergence.png and outputs/figures/convergence.csv, and checks the
-convergence rule fixed before the runs: over generations 41-50 the median monitor fitness
-improves by less than 5% of its improvement from generation 0 to 50.
+convergence rule fixed before the runs: over the last 10 generations the median monitor fitness
+improves by less than 5% of its improvement over the whole run.
 """
 
 from pathlib import Path
