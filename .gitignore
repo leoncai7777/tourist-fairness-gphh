@@ -2,36 +2,28 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.ipynb_checkpoints/
-.env
 .venv/
 .DS_Store
 
-# Derived tables, rebuilt by src/preprocess.py; those of 2022-23 come from data with no stated licence
+# Tables made by src/data.py (rebuilt from the raw data)
+data/verona/prepared/
+# The first version's prepared tables, kept locally only as a reference for checking the new code
 data/verona/processed/
-# VeronaCard 2022 and 2023: data licence not stated, keep local only
+
+# Local data without a stated licence
 data/verona/veronacard_2022_original.csv
 data/verona/data_2023.csv
-
-# Toronto Flickr data: no licence in the source repo, contains Flickr user IDs, keep local only
-data/toronto/
-
-# TOPTW benchmark instances: downloaded from the KU Leuven orienteering page, no stated licence, keep local only
-data/toptw/
-
-# Pilot runs of the search: checkpoints and per-run outputs stay local; only each phase's record.md is kept
-outputs/search/pilot/*/*/
-
-# Formal runs: checkpoints and per-run outputs stay local (large); the records written from them are kept
-outputs/search/formal/
-
-# Step 6 test evaluation: blocks, rule list and pass record stay local (large; per-visitor rows); records written from them are kept
-outputs/test/
-# Tables from itinerary-drl: the data's licence is not stated, keep local only (download as in data/README.md)
 data/verona/poi_it_complete.csv
 data/verona/poi_time_travel.csv
 data/verona/log_crowd.csv
 data/verona/poi_popularity_train.csv
+data/toronto/
+data/toptw/
+
+# Per-generation and per-day outputs (rebuilt by the scripts); summaries are committed explicitly
+outputs/search/run_*.csv
+outputs/test/scores.csv
 
 # Google Drive sync temp files
 .tmp.driveupload/
+.tmp.drivedownload/
