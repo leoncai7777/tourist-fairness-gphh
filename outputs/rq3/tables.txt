@@ -1,0 +1,95 @@
+budget thirds (training days, evaluated visitors): 249 and 367 minutes
+equal attractiveness c = 0.6073 (mean A per recorded stop, training days)
+
+1. Price of fairness on the NSGP-II test fronts: loss in mean R_v from the run's best, by G_hat level
+   (median [quartiles] over the runs that reach the level)
+   G_hat <= 0.15: 30/30 runs  loss 0.385 [0.378, 0.397]  best mean R_v -0.204
+   G_hat <= 0.20: 30/30 runs  loss 0.319 [0.313, 0.324]  best mean R_v -0.133
+   G_hat <= 0.25: 30/30 runs  loss 0.256 [0.246, 0.262]  best mean R_v -0.072
+   G_hat <= 0.30: 30/30 runs  loss 0.203 [0.196, 0.209]  best mean R_v -0.020
+   G_hat <= 0.35: 30/30 runs  loss 0.158 [0.154, 0.162]  best mean R_v 0.025
+   G_hat <= 0.40: 30/30 runs  loss 0.117 [0.114, 0.123]  best mean R_v 0.062
+   G_hat <= 0.45: 30/30 runs  loss 0.081 [0.077, 0.084]  best mean R_v 0.100
+   G_hat <= 0.50: 30/30 runs  loss 0.050 [0.044, 0.055]  best mean R_v 0.134
+   G_hat <= 0.55: 30/30 runs  loss 0.021 [0.019, 0.028]  best mean R_v 0.156
+   G_hat <= 0.60: 30/30 runs  loss 0.003 [0.000, 0.006]  best mean R_v 0.179
+   G_hat <= 0.65: 30/30 runs  loss 0.000 [0.000, 0.000]  best mean R_v 0.184
+
+2. Who bears the losses (median over each method's rules; real routes: one value)
+
+   by all
+                               visitors  mean_r  worse_off  worse_off_005  same_stops     dA  minus_alpha_dC  minus_beta_dT  stops_change  A_per_stop_own  A_per_stop_new  mean_r_equal_A  worse_off_005_equal_A
+group method                                                                                                                                                                                                    
+all   NSGP-II knee             143730.0  -0.031      0.597          0.527       0.809 -0.037          -0.004          0.014        -0.236            0.62           0.601          -0.041                  0.416
+      real routes (simulated)  143730.0  -0.065      0.774          0.477       0.778 -0.056          -0.019          0.010        -0.233            0.62           0.628          -0.075                  0.525
+      single-objective         143730.0  -0.078      0.665          0.599       0.805 -0.084          -0.001          0.015        -0.240            0.62           0.573          -0.043                  0.421
+
+   by budget
+                                visitors  mean_r  worse_off  worse_off_005  same_stops     dA  minus_alpha_dC  minus_beta_dT  stops_change  A_per_stop_own  A_per_stop_new  mean_r_equal_A  worse_off_005_equal_A
+group  method                                                                                                                                                                                                    
+short  NSGP-II knee              46915.0   0.193      0.355          0.255       0.815  0.165           0.019          0.018        -0.191           0.661           0.757          -0.028                  0.330
+       real routes (simulated)   46915.0  -0.086      0.734          0.479       0.692 -0.111           0.007          0.019        -0.309           0.661           0.674          -0.102                  0.541
+       single-objective          46915.0   0.042      0.527          0.443       0.799 -0.001           0.020          0.020        -0.209           0.661           0.672          -0.033                  0.346
+middle NSGP-II knee              48305.0   0.021      0.566          0.486       0.846  0.002          -0.000          0.021        -0.180           0.619           0.614          -0.020                  0.345
+       real routes (simulated)   48305.0  -0.060      0.801          0.496       0.821 -0.035          -0.033          0.007        -0.183           0.619           0.624          -0.067                  0.538
+       single-objective          48305.0  -0.058      0.660          0.595       0.819 -0.071          -0.005          0.016        -0.217           0.619           0.572          -0.037                  0.407
+long   NSGP-II knee              48510.0  -0.300      0.871          0.841       0.765 -0.270          -0.030          0.003        -0.327           0.582           0.434          -0.073                  0.574
+       real routes (simulated)   48510.0  -0.051      0.784          0.457       0.817 -0.025          -0.032          0.006        -0.209           0.582           0.586          -0.056                  0.497
+       single-objective          48510.0  -0.208      0.821          0.778       0.790 -0.186          -0.020          0.005        -0.290           0.582           0.477          -0.060                  0.503
+
+   by own stops
+                               visitors  mean_r  worse_off  worse_off_005  same_stops     dA  minus_alpha_dC  minus_beta_dT  stops_change  A_per_stop_own  A_per_stop_new  mean_r_equal_A  worse_off_005_equal_A
+group method                                                                                                                                                                                                    
+2     NSGP-II knee              29520.0   0.275      0.306          0.205       0.920  0.243           0.007          0.025        -0.080           0.647           0.754          -0.008                  0.277
+      real routes (simulated)   29520.0  -0.081      0.701          0.459       0.775 -0.105           0.003          0.021        -0.225           0.647           0.658          -0.096                  0.510
+      single-objective          29520.0   0.113      0.440          0.358       0.920  0.078           0.009          0.031        -0.080           0.647           0.675          -0.004                  0.255
+3     NSGP-II knee              34545.0   0.130      0.408          0.332       0.891  0.087           0.010          0.029        -0.110           0.640           0.685          -0.002                  0.264
+      real routes (simulated)   34545.0  -0.065      0.754          0.475       0.826 -0.052          -0.021          0.009        -0.175           0.640           0.646          -0.073                  0.515
+      single-objective          34545.0   0.012      0.558          0.490       0.882 -0.027           0.004          0.023        -0.118           0.640           0.622          -0.014                  0.312
+4     NSGP-II knee              31775.0  -0.067      0.642          0.557       0.869 -0.082          -0.004          0.018        -0.135           0.624           0.579          -0.023                  0.345
+      real routes (simulated)   31775.0  -0.060      0.796          0.478       0.833 -0.036          -0.029          0.006        -0.170           0.624           0.630          -0.067                  0.513
+      single-objective          31775.0  -0.114      0.715          0.643       0.843 -0.112          -0.007          0.012        -0.170           0.624           0.557          -0.040                  0.400
+5     NSGP-II knee              22825.0  -0.234      0.820          0.763       0.808 -0.212          -0.020          0.003        -0.220           0.606           0.495          -0.065                  0.510
+      real routes (simulated)   22825.0  -0.060      0.815          0.481       0.797 -0.035          -0.031          0.006        -0.210           0.606           0.611          -0.067                  0.524
+      single-objective          22825.0  -0.206      0.818          0.760       0.770 -0.193          -0.016          0.002        -0.267           0.606           0.508          -0.074                  0.539
+6+    NSGP-II knee              25065.0  -0.377      0.953          0.931       0.491 -0.342          -0.018         -0.013        -0.719           0.570           0.416          -0.131                  0.773
+      real routes (simulated)   25065.0  -0.060      0.820          0.497       0.627 -0.049          -0.021          0.010        -0.424           0.570           0.578          -0.072                  0.574
+      single-objective          25065.0  -0.301      0.920          0.887       0.536 -0.279          -0.008         -0.008        -0.647           0.570           0.454          -0.114                  0.692
+
+3. Share with R_v < 0, all visitors, by alpha_beta
+method            NSGP-II knee  real routes (simulated)  single-objective
+worse0_0_0               0.593                    0.225             0.662
+worse0_0_0.25            0.586                    0.221             0.651
+worse0_0_0.5             0.574                    0.213             0.638
+worse0_0_1               0.562                    0.192             0.628
+worse0_0.25_0            0.618                    0.788             0.683
+worse0_0.25_0.25         0.607                    0.782             0.672
+worse0_0.25_0.5          0.597                    0.774             0.665
+worse0_0.25_1            0.582                    0.756             0.645
+worse0_0.5_0             0.607                    0.767             0.660
+worse0_0.5_0.25          0.599                    0.761             0.652
+worse0_0.5_0.5           0.591                    0.754             0.644
+worse0_0.5_1             0.574                    0.738             0.628
+worse0_1_0               0.588                    0.729             0.619
+worse0_1_0.25            0.580                    0.723             0.611
+worse0_1_0.5             0.573                    0.716             0.602
+worse0_1_1               0.560                    0.702             0.591
+
+3. Share with R_v < -0.05, all visitors, by alpha_beta
+method                NSGP-II knee  real routes (simulated)  single-objective
+worse-0.05_0_0               0.551                    0.209             0.618
+worse-0.05_0_0.25            0.544                    0.198             0.603
+worse-0.05_0_0.5             0.535                    0.189             0.594
+worse-0.05_0_1               0.522                    0.172             0.584
+worse-0.05_0.25_0            0.543                    0.498             0.612
+worse-0.05_0.25_0.25         0.536                    0.487             0.609
+worse-0.05_0.25_0.5          0.527                    0.477             0.599
+worse-0.05_0.25_1            0.519                    0.458             0.587
+worse-0.05_0.5_0             0.542                    0.611             0.595
+worse-0.05_0.5_0.25          0.534                    0.602             0.587
+worse-0.05_0.5_0.5           0.527                    0.593             0.585
+worse-0.05_0.5_1             0.515                    0.576             0.572
+worse-0.05_1_0               0.535                    0.646             0.569
+worse-0.05_1_0.25            0.529                    0.639             0.561
+worse-0.05_1_0.5             0.524                    0.632             0.553
+worse-0.05_1_1               0.511                    0.618             0.545

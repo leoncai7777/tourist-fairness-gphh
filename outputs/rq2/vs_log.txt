@@ -1,0 +1,57 @@
+/Users/caishunyi/PythonProjects/master of AI/t3/tourist-fairness-gphh/src/rq2_vs.py:86: RuntimeWarning: invalid value encountered in scalar divide
+  return pd.Series({"changed": s.changed / s.decisions, "of changed: less visited": s.to_less_visited / s.changed,
+/Users/caishunyi/PythonProjects/master of AI/t3/tourist-fairness-gphh/src/rq2_vs.py:87: RuntimeWarning: invalid value encountered in scalar divide
+  "of changed: less attractive": s.to_less_attractive / s.changed})
+/Users/caishunyi/PythonProjects/master of AI/t3/tourist-fairness-gphh/src/rq2_vs.py:86: RuntimeWarning: invalid value encountered in scalar divide
+  return pd.Series({"changed": s.changed / s.decisions, "of changed: less visited": s.to_less_visited / s.changed,
+/Users/caishunyi/PythonProjects/master of AI/t3/tourist-fairness-gphh/src/rq2_vs.py:87: RuntimeWarning: invalid value encountered in scalar divide
+  "of changed: less attractive": s.to_less_attractive / s.changed})
+/Users/caishunyi/PythonProjects/master of AI/t3/tourist-fairness-gphh/src/rq2_vs.py:86: RuntimeWarning: invalid value encountered in scalar divide
+  return pd.Series({"changed": s.changed / s.decisions, "of changed: less visited": s.to_less_visited / s.changed,
+/Users/caishunyi/PythonProjects/master of AI/t3/tourist-fairness-gphh/src/rq2_vs.py:87: RuntimeWarning: invalid value encountered in scalar divide
+  "of changed: less attractive": s.to_less_attractive / s.changed})
+VS replaced by its mean 0.877 for the shadow choice; test days, replicate 0
+
+median over rules [quartiles]
+  NSGP-II knee: changed 0.62 [0.57, 0.70];  of changed: less visited 0.99 [0.96, 1.00];  of changed: less attractive 0.98 [0.96, 0.99]
+  single-objective: changed 0.44 [0.00, 0.65];  of changed: less visited 0.90 [0.85, 0.98];  of changed: less attractive 0.88 [0.63, 0.95]
+
+by stops_made (median over rules; decisions per rule)
+                             changed  of changed: less visited  of changed: less attractive  decisions
+method           stops_made                                                                           
+NSGP-II knee     1              0.41                      0.97                         0.96    28289.0
+                 2              0.71                      1.00                         0.98    22057.0
+                 3              0.77                      1.00                         1.00    14925.0
+                 4              0.82                      1.00                         1.00     8420.0
+                 5              0.76                      1.00                         1.00     5063.0
+single-objective 1              0.24                      0.79                         0.69    28289.0
+                 2              0.39                      0.98                         0.93    21936.0
+                 3              0.36                      1.00                         0.98    14713.0
+                 4              0.41                      1.00                         0.99     8234.0
+                 5              0.31                      1.00                         1.00     5359.0
+
+by hour (median over rules; decisions per rule)
+                       changed  of changed: less visited  of changed: less attractive  decisions
+method           hour                                                                           
+NSGP-II knee     8        1.00                      1.00                         1.00        1.0
+                 9        0.73                      0.92                         0.97      591.0
+                 10       0.69                      0.96                         0.96     3905.0
+                 11       0.65                      0.99                         0.98    10383.0
+                 12       0.62                      0.99                         0.98    14837.0
+                 13       0.64                      1.00                         0.98    15166.0
+                 14       0.63                      1.00                         0.99    12832.0
+                 15       0.61                      1.00                         0.99     9950.0
+                 16       0.57                      1.00                         0.99     6831.0
+                 17       0.54                      1.00                         0.99     3527.0
+                 18       0.27                      1.00                         0.99      729.0
+single-objective 8        0.00                      1.00                         1.00        1.0
+                 9        0.21                      0.75                         0.82      590.0
+                 10       0.51                      0.87                         0.72     3869.0
+                 11       0.41                      0.88                         0.85    10224.0
+                 12       0.42                      0.94                         0.91    14695.0
+                 13       0.44                      0.93                         0.90    15135.0
+                 14       0.38                      0.96                         0.94    12924.0
+                 15       0.34                      0.96                         0.95    10011.0
+                 16       0.34                      0.96                         0.95     6850.0
+                 17       0.30                      0.97                         0.95     3529.0
+                 18       0.13                      0.95                         0.94      703.0

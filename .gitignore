@@ -36,3 +36,4 @@ outputs/pop500_old_mutation/test/scores.csv
 outputs/wsgp/*/run_*.csv
 outputs/nsgp*/run_*.csv
 outputs/nsgp*/monitor_*.csv
+outputs/rq3/groups.csv.gz

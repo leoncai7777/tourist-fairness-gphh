@@ -27,6 +27,8 @@ This is a new implementation. The single-objective and multi-objective experimen
 | `src/nsgp.py` | NSGP-II search: non-dominated sorting and crowding distance, parents and children merged each generation |
 | `src/test_eval.py` | Single-objective rules and reference rules on the test days |
 | `src/mo_test.py`, `src/mo_analysis.py` | NSGP-II fronts and WSGP rules on the test days; HV, IGD, Wilcoxon tests and figures (needs SciPy) |
+| `src/rq2.py`, `src/rq2_vs.py` | RQ2: terminal contributions and votes for the NSGP-II knee rules and the single-objective rules (Zhang et al. 2021), and how VS changes the rules' choices |
+| `src/rq3.py` | RQ3: price of fairness along the NSGP-II test fronts; mean $R_v$ and the share worse off by visitor group at the knee rules |
 | `src/figures.py` | Convergence curve and the 5% convergence check |
 | `tests/` | Unit tests on small hand-made cases: `python3 -m pytest tests -q` |
 | `data/` | VeronaCard 2019 and how to get the walking times (`data/README.md`) |
@@ -52,6 +54,8 @@ Run from the repository root.
 5. WSGP, one folder per weight: `python3 src/search.py --runs 1-30 --jobs 12 --weights 0.2,0.8 --out outputs/wsgp/w0.2_0.8` (and 0,1; 0.4,0.6; 0.6,0.4; 0.8,0.2; 1,0)
 6. NSGP-II, 30 runs (about 2.5 hours with 12 processes): `python3 src/nsgp.py --runs 1-30 --jobs 12`
 7. Multi-objective test (about 2.7 hours) and analysis: `python3 src/mo_test.py --jobs 12`, `python3 src/mo_test.py --part wsgp_curve` (about 5 minutes), then `python3 src/mo_analysis.py`
+8. Rule analysis (RQ2): `python3 src/rq2.py --jobs 12` (about 20 minutes), `python3 src/rq2_vs.py --jobs 12` (a few minutes); writes `outputs/rq2/`
+9. Satisfaction and who bears the losses (RQ3): `python3 src/rq3.py --jobs 12` (a few minutes); writes `outputs/rq3/`
 
 Each day, rule and replicate gives the same result on every rerun.
 
