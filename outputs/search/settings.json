@@ -15,5 +15,6 @@
   "monitor_replicate": 1000,
   "final_top": 10,
   "final_replicate": 1000,
-  "bounds_replicates": 5
+  "bounds_replicates": 5,
+  "out": null
 }

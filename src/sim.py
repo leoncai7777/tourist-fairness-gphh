@@ -137,7 +137,7 @@ def gini_hat(x):
 
 @dataclass
 class Result:
-    r: np.ndarray            # R_v of every evaluated visitor
+    r: np.ndarray            # R_v of every evaluated visitor (0 = own route)
     g_hat: float             # G_hat of the day's entries over the available sites
     new: Components
     stops: np.ndarray        # stops on the new route, per visitor
@@ -263,7 +263,8 @@ def simulate(day, policy, replicate=0, alpha=ALPHA, beta=BETA):
     new = Components(A, C, walked / 60, state.entries.copy())
     old = day.observed
     ev = day.evaluated
-    r = 1 + (new.value(alpha, beta)[ev] - old.value(alpha, beta)[ev]) / old.A[ev]
+    # R_v = (V(new) - V(old)) / A(old): 0 = as good as the visitor's own route (no +1 since 9 Dec 2026)
+    r = (new.value(alpha, beta)[ev] - old.value(alpha, beta)[ev]) / old.A[ev]
     g = gini_hat(state.entries[day.available])
     stops = np.array([len(x) for x in route])
     return Result(r, g, new, stops, reason)

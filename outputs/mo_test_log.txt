@@ -1,0 +1,7 @@
+Wed Dec  9 08:13:39 NZDT 2026
+MO test: NSGP-II final fronts + WSGP rules (5 replicates), then curve fronts (replicate 0)
+3913 distinct rules x 5 replicates x 111 days
+wrote /Users/caishunyi/PythonProjects/master of AI/t3/tourist-fairness-gphh/outputs/mo_test/final.csv
+14694 distinct rules x 1 replicates x 111 days
+wrote /Users/caishunyi/PythonProjects/master of AI/t3/tourist-fairness-gphh/outputs/mo_test/curve.csv
+Wed Dec  9 10:57:39 NZDT 2026

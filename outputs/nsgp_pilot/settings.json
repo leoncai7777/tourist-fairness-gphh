@@ -1,0 +1,19 @@
+{
+  "population": 500,
+  "generations": 100,
+  "tournament": 7,
+  "crossover": 0.8,
+  "mutation": 0.15,
+  "reproduction": 0.05,
+  "max_height": 7,
+  "monitor_days": 10,
+  "monitor_replicate": 1000,
+  "monitor_every": 10,
+  "monitor_max": 50,
+  "front_every": 20,
+  "reference_point": [
+    1.1,
+    1.1
+  ],
+  "out": null
+}

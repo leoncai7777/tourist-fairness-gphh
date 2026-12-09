@@ -31,3 +31,8 @@ outputs/gen50/search/run_*.csv
 outputs/gen50/test/scores.csv
 outputs/pop200/search/run_*.csv
 outputs/pop200/test/scores.csv
+outputs/pop500_old_mutation/search/run_*.csv
+outputs/pop500_old_mutation/test/scores.csv
+outputs/wsgp/*/run_*.csv
+outputs/nsgp*/run_*.csv
+outputs/nsgp*/monitor_*.csv

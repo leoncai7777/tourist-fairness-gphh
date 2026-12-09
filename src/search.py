@@ -4,11 +4,16 @@ day's mean R_v and G_hat scaled between the LEAST rule (0) and the POP rule (1) 
 
 Each generation scores the whole population on one training day with one environment replicate
 (a different instance each generation). For the convergence curve only, the best rule of each
-generation is also scored on 10 fixed training days. At the end of a run, the 10 best distinct rules
-of the last generation are scored on every training day and the best on average is the run's final rule.
+generation is also scored on 10 fixed training days. The run's rule is the best rule of the last
+generation (run_XX.csv, last row), with no separate selection step. For comparison only, the 10 best
+distinct rules of the last generation are also scored on every training day and the best on average is
+kept in final_rules.csv.
 
 Run from the repository root:  python3 src/search.py --runs 1-30 --jobs 12
 Writes outputs/search/run_XX.csv (one row per generation) and outputs/search/final_rules.csv.
+Other weights (the weighted-sum baseline of Zhang, Mei and Zhang 2019), in their own folder:
+    python3 src/search.py --weights 0.2,0.8 --out outputs/wsgp/w0.2_0.8
+The scaling bounds always come from outputs/search/bounds.json.
 """
 
 import argparse
@@ -81,10 +86,10 @@ def monitor_dates(dates, k):
     return [by_month[m][rng.integers(len(by_month[m]))] for m in months]
 
 
-def score(policy_or_tree, day, replicate, b):
+def score(policy_or_tree, day, replicate, b, weights=SETTINGS["weights"]):
     policy = rule.GPPolicy(policy_or_tree) if not callable(policy_or_tree) else policy_or_tree
     res = sim.simulate(day, policy, replicate)
-    return fitness(res.mean_r, res.g_hat, b), res.mean_r, res.g_hat
+    return fitness(res.mean_r, res.g_hat, b, weights), res.mean_r, res.g_hat
 
 
 def tournament(population, k):
@@ -96,6 +101,7 @@ def run_search(run, settings=SETTINGS):
     world = sim.World.load()
     dates = training_dates(world)
     b = json.loads((OUT / "bounds.json").read_text())
+    w, out = tuple(settings["weights"]), Path(settings.get("out") or OUT)
     random.seed(1_000_000 + run)
     tb = rule.toolbox(settings["max_height"])
     plan = schedule(run, dates, settings["generations"])
@@ -105,11 +111,11 @@ def run_search(run, settings=SETTINGS):
     for g, (date, rep) in enumerate(plan):
         day = world.day(date)
         for ind in population:                       # every rule, elites included, on this instance
-            f, _, _ = score(ind, day, rep, b)
+            f, _, _ = score(ind, day, rep, b, w)
             ind.fitness.values = (f,)
         best = min(population, key=lambda ind: ind.fitness.values[0])
-        _, best_r, best_g = score(best, day, rep, b)
-        watch_f = [score(best, wd, settings["monitor_replicate"], b)[0] for wd in watch]
+        _, best_r, best_g = score(best, day, rep, b, w)
+        watch_f = [score(best, wd, settings["monitor_replicate"], b, w)[0] for wd in watch]
         rows.append({"run": run, "generation": g, "date": date.date(), "replicate": rep,
                      "best_fitness": best.fitness.values[0], "best_mean_R": best_r, "best_G": best_g,
                      "mean_fitness": float(np.mean([i.fitness.values[0] for i in population])),
@@ -118,13 +124,13 @@ def run_search(run, settings=SETTINGS):
         if g == settings["generations"]:
             break
         population = breed(population, tb, settings)
-    OUT.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(rows).to_csv(OUT / f"run_{run:02d}.csv", index=False)
+    out.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows).to_csv(out / f"run_{run:02d}.csv", index=False)
     return choose_final(run, population, world, dates, b, settings)
 
 
 def choose_final(run, population, world, dates, b, settings):
-    """The run's final rule: the top rules of the last generation (on its one instance) are scored on
+    """For comparison only: the top rules of the last generation (on its one instance) are scored on
     every training day, and the one with the lowest mean fitness is kept. Training days only."""
     unique = {}
     for ind in sorted(population, key=lambda ind: ind.fitness.values[0]):
@@ -133,7 +139,7 @@ def choose_final(run, population, world, dates, b, settings):
     days = [world.day(d) for d in dates]
     scored = []
     for ind in top:
-        fits = [score(ind, day, settings["final_replicate"], b)[0] for day in days]
+        fits = [score(ind, day, settings["final_replicate"], b, tuple(settings["weights"]))[0] for day in days]
         scored.append((float(np.mean(fits)), ind))
     mean_fit, best = min(scored, key=lambda x: x[0])
     return {"run": run, "best_rule": rule.to_text(best), "best_size": len(best),
@@ -172,18 +178,24 @@ def main():
     p.add_argument("--jobs", type=int, default=12)
     p.add_argument("--generations", type=int, default=SETTINGS["generations"])
     p.add_argument("--population", type=int, default=SETTINGS["population"])
+    p.add_argument("--weights", default="0.5,0.5", help="weights on 1 - R~ and on G~, e.g. 0.2,0.8")
+    p.add_argument("--out", default=None, help="output folder (default outputs/search)")
     args = p.parse_args()
+    weights = tuple(float(x) for x in args.weights.split(","))
+    out = Path(args.out).resolve() if args.out else OUT
     OUT.mkdir(parents=True, exist_ok=True)
     if not (OUT / "bounds.json").exists():
         world = sim.World.load()
         b = bounds(world, training_dates(world), range(SETTINGS["bounds_replicates"]))
         (OUT / "bounds.json").write_text(json.dumps(b, indent=2))
         print("bounds", b)
-    settings = {**SETTINGS, "generations": args.generations, "population": args.population}
-    (OUT / "settings.json").write_text(json.dumps(settings, indent=2))
+    settings = {**SETTINGS, "generations": args.generations, "population": args.population,
+                "weights": weights, "out": str(out)}
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "settings.json").write_text(json.dumps({**settings, "out": None}, indent=2))
     with ProcessPoolExecutor(args.jobs) as pool:
         finals = list(pool.map(run_search, args.runs, [settings] * len(args.runs)))
-    pd.DataFrame(finals).to_csv(OUT / "final_rules.csv", index=False)
+    pd.DataFrame(finals).to_csv(out / "final_rules.csv", index=False)
     print(pd.DataFrame(finals)[["run", "train_fitness", "last_instance_fitness", "best_size"]].to_string(index=False))
 
 

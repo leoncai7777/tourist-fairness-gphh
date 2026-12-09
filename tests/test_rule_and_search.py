@@ -1,4 +1,7 @@
+import random
+
 import numpy as np
+from deap import gp
 import pandas as pd
 
 import figures
@@ -63,3 +66,20 @@ def test_convergence_rule():
     flat_end = pd.Series(np.r_[np.linspace(1.0, 0.0, 41), np.zeros(10)])
     assert not figures.converged(still_falling)[0]
     assert figures.converged(flat_end)[0]
+
+
+def test_grow_keeps_within_depth_and_mutation_spares_the_root():
+    random.seed(0)
+    for _ in range(200):
+        assert gp.PrimitiveTree(rule.grow(rule.PSET)).height <= 3
+    tb = rule.toolbox()
+    parent = "add(mul(AV, CR), sub(HEAD, TA))"
+    for _ in range(50):
+        (child,) = tb.mutate(rule.from_text(parent))
+        assert child[0].name == "add"                # the root is never the mutation point
+
+
+def test_initial_population_has_no_duplicates():
+    random.seed(0)
+    pop = rule.toolbox().population(n=200)
+    assert len({str(i) for i in pop}) == 200

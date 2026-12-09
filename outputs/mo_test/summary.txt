@@ -1,0 +1,23 @@
+Test fronts over 30 runs; HV reference point (1.1, 1.1); IGD reference front 259 points (non-dominated over all methods and runs).
+Front size on test: NSGP-II mean 90.9, WSGP mean 5.2
+NSGP-II vs WSGP (HV higher is better, IGD lower is better):
+  HV: NSGP-II 1.0048 (0.0153) vs WSGP 0.6771 (0.0671); rank-sum p = 2.87e-11 (NSGP-II better)
+  IGD: NSGP-II 0.0212 (0.0074) vs WSGP 0.2247 (0.0385); rank-sum p = 2.87e-11 (NSGP-II better)
+WSGP rules by weight (test mean f1, f2 over 30 runs):
+  w0_1      f1 1.008  f2 -0.052
+  w0.2_0.8  f1 0.856  f2 -0.049
+  w0.4_0.6  f1 0.827  f2 0.004
+  w0.6_0.4  f1 0.065  f2 0.709
+  w0.8_0.2  f1 -0.020  f2 0.897
+  w1_0      f1 -0.026  f2 0.926
+NSGP-II vs single-objective GP (0.5/0.5):
+  single-objective rule dominated by the NSGP-II test front in 27 of 30 runs (median 6 dominating rules)
+  0.5 f1 + 0.5 f2 (lower is better): NSGP-II best on front 0.3153 (0.0076) vs single-objective 0.3576 (0.0232); rank-sum p = 6.37e-11 (NSGP-II best on front better)
+  note: the NSGP-II value is picked on the test set from the whole front, the single-objective value is one rule fixed before testing
+Test HV / IGD of the NSGP-II rank-1 rules by generation (replicate 0; median over runs):
+  generation   0: HV 0.7127  IGD 0.1664
+  generation  20: HV 0.9311  IGD 0.0629
+  generation  40: HV 0.9739  IGD 0.0378
+  generation  60: HV 0.9904  IGD 0.0292
+  generation  80: HV 0.9964  IGD 0.0259
+  generation 100: HV 1.0109  IGD 0.0190

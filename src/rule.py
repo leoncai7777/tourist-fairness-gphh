@@ -13,7 +13,10 @@ Terminals (13), computed at the decision time t for visitor v at site h and cand
     STOPS  stops made by v so far
 Functions: +, -, *, protected division (1 when dividing by zero), max, min. No constants, as in the
 reference paper (Zhang, Mei and Zhang 2019). Crossover and mutation points: a terminal with probability
-0.1, a function node with probability 0.9, as in that paper.
+0.1, a function node other than the root with probability 0.9, as in that paper. Subtree mutation grows
+the new subtree as ECJ's GrowBuilder with depth 4 does in her code (github.com/fangfang-zhang/MTGP,
+multipletreegp-dynamic-NSGA2.params): each node drawn uniformly from all functions and terminals, a
+terminal at the deepest level; the initial population avoids duplicate rules (100 retries), as there.
 """
 
 import operator
@@ -92,15 +95,44 @@ def from_text(text):
 TERMINAL_RATE = 0.1   # chance that a crossover or mutation point is a terminal
 
 
+def grow(pset, type_=None, max_height=3):
+    """ECJ-style grow: every node drawn uniformly from all functions and terminals; terminals only at
+    max_height (DEAP height 3 = ECJ depth 4)."""
+    nodes = pset.primitives[pset.ret] + pset.terminals[pset.ret]
+    expr, stack = [], [0]
+    while stack:
+        depth = stack.pop()
+        node = random.choice(pset.terminals[pset.ret] if depth == max_height else nodes)
+        if isinstance(node, type):            # an ephemeral constant class (none in this set)
+            node = node()
+        expr.append(node)
+        stack.extend([depth + 1] * node.arity)
+    return expr
+
+
 def mutate_biased(tree, expr, pset, termpb=TERMINAL_RATE):
-    """Subtree mutation at a point that is a terminal with probability termpb, else a function node."""
-    functions = [k for k, node in enumerate(tree) if node.arity > 0]
+    """Subtree mutation at a point that is a terminal with probability termpb, else a function node
+    other than the root."""
+    functions = [k for k, node in enumerate(tree) if node.arity > 0 and k > 0]
     leaves = [k for k, node in enumerate(tree) if node.arity == 0]
     pool = leaves if (random.random() < termpb or not functions) else functions
     k = random.choice(pool)
     span = tree.searchSubtree(k)
     tree[span] = expr(pset=pset, type_=tree[k].ret)
     return (tree,)
+
+
+def distinct_population(make, n, retries=100):
+    """n rules; a new rule that repeats an earlier one is redrawn up to `retries` times."""
+    population, seen = [], set()
+    for _ in range(n):
+        for _ in range(retries + 1):
+            ind = make()
+            if str(ind) not in seen:
+                break
+        seen.add(str(ind))
+        population.append(ind)
+    return population
 
 
 def toolbox(max_height=7):
@@ -110,9 +142,9 @@ def toolbox(max_height=7):
     tb = base.Toolbox()
     tb.register("expr", gp.genHalfAndHalf, pset=PSET, min_=1, max_=5)
     tb.register("individual", tools.initIterate, creator.Rule, tb.expr)
-    tb.register("population", tools.initRepeat, list, tb.individual)
+    tb.register("population", distinct_population, tb.individual)
     tb.register("mate", gp.cxOnePointLeafBiased, termpb=TERMINAL_RATE)
-    tb.register("mutate_expr", gp.genFull, min_=0, max_=2)
+    tb.register("mutate_expr", grow, max_height=3)
     tb.register("mutate", mutate_biased, expr=tb.mutate_expr, pset=PSET)
     limit = gp.staticLimit(key=operator.attrgetter("height"), max_value=max_height)
     tb.decorate("mate", limit)

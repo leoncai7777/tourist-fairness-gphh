@@ -1,0 +1,6 @@
+Tue Dec  8 20:28:30 NZDT 2026
+NSGP-II pilot: runs 1-2, population 500, 100 generations; code f605492+ (uncommitted: ECJ-style grow mutation, distinct initial population, nsgp.py)
+ run  front_size  hv_instance    min_f1    min_f2  mean_size
+   1         148     1.060773  0.051074 -0.183104     61.168
+   2         103     1.128617 -0.236617 -0.009742     51.192
+Tue Dec  8 21:25:43 NZDT 2026

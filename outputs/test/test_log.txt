@@ -1,0 +1,18 @@
+                fitness  mean_R   G_hat  completion
+rule                                               
+POP              0.5029  1.1520  0.6582      0.9530
+LEAST            0.4996  0.6004  0.1208      0.9096
+observed order   0.4952  0.9381  0.4429      0.9383
+random           0.4416  0.7563  0.2097      0.9173
+
+GP rules (last generation's best) over 30 runs (mean (std) and median [quartiles] of the per-run test means):
+  fitness    mean 0.3576 (0.0232)   median 0.3535 [0.3407, 0.3676]
+  mean_R     mean 0.9268 (0.0701)   median 0.9343 [0.8971, 0.9843]
+  G_hat      mean 0.2849 (0.0635)   median 0.2685 [0.2451, 0.3453]
+  completion mean 0.9374 (0.0084)   median 0.9372 [0.9328, 0.9415]
+
+GP rules rescored on the training days (comparison) over 30 runs (mean (std) and median [quartiles] of the per-run test means):
+  fitness    mean 0.3500 (0.0175)   median 0.3506 [0.3350, 0.3650]
+  mean_R     mean 0.9545 (0.0449)   median 0.9558 [0.9326, 0.9957]
+  G_hat      mean 0.3036 (0.0503)   median 0.2972 [0.2734, 0.3339]
+  completion mean 0.9393 (0.0062)   median 0.9392 [0.9338, 0.9446]
