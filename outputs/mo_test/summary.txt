@@ -14,6 +14,9 @@ NSGP-II vs single-objective GP (0.5/0.5):
   single-objective rule dominated by the NSGP-II test front in 27 of 30 runs (median 6 dominating rules)
   0.5 f1 + 0.5 f2 (lower is better): NSGP-II best on front 0.3153 (0.0076) vs single-objective 0.3576 (0.0232); rank-sum p = 6.37e-11 (NSGP-II best on front better)
   note: the NSGP-II value is picked on the test set from the whole front, the single-objective value is one rule fixed before testing
+Training-test consistency of the NSGP-II fronts (generation 100, training day of that generation vs test means):
+  ratio difference (Zhang et al. 2019): median 0.328, mean 34.3, max 27833.4; 12% of rules have |training f2| < 0.05, so the ratio breaks
+  Spearman rank correlation, training vs test, median over runs [lowest]: f1 0.997 [0.960], f2 0.998 [0.967]
 Test HV / IGD by generation (replicate 0; median over runs):
   NSGP-II  generation   0: HV 0.7127  IGD 0.1664
   NSGP-II  generation  20: HV 0.9311  IGD 0.0629

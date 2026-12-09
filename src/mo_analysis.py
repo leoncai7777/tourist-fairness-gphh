@@ -115,11 +115,30 @@ def main():
     say("  note: the NSGP-II value is picked on the test set from the whole front, the single-objective "
         "value is one rule fixed before testing")
 
+    consistency(fronts, final)
+
     curve_rows = curves(fronts, final, reference, runs)
     plot_fronts(per_run, nsgp_front, wsgp_front, so, reference)
     plot_curves(curve_rows)
     plot_final(per_run)
     (mo_test.OUT / "summary.txt").write_text("\n".join(lines) + "\n")
+
+
+def consistency(fronts, final):
+    """Training-test consistency of each run's NSGP-II front (the rank-1 rules of generation 100).
+    Training values: the rule's objectives on the last generation's training day, as saved in fronts_XX.csv.
+    Zhang et al. (2019) use the mean ratio difference |f1/f2 (train) - f1/f2 (test)|; it is reported but
+    breaks here, as the scaled f2 is near 0 for rules close to LEAST. The Spearman rank correlation of the
+    rules between training and test, per objective and run, is used instead (ours)."""
+    d = fronts[fronts.generation == fronts.generation.max()].join(final, on="rule", rsuffix="_test")
+    ratio = (d.f1 / d.f2 - d.f1_test / d.f2_test).abs()
+    rho = d.groupby("run").apply(lambda x: pd.Series({
+        "f1": x.f1.corr(x.f1_test, method="spearman"), "f2": x.f2.corr(x.f2_test, method="spearman")}))
+    say("Training-test consistency of the NSGP-II fronts (generation 100, training day of that generation vs test means):")
+    say(f"  ratio difference (Zhang et al. 2019): median {ratio.median():.3f}, mean {ratio.mean():.1f}, "
+        f"max {ratio.max():.1f}; {(d.f2.abs() < 0.05).mean():.0%} of rules have |training f2| < 0.05, so the ratio breaks")
+    say(f"  Spearman rank correlation, training vs test, median over runs [lowest]: "
+        f"f1 {rho.f1.median():.3f} [{rho.f1.min():.3f}], f2 {rho.f2.median():.3f} [{rho.f2.min():.3f}]")
 
 
 def curves(fronts, final, reference, runs):
