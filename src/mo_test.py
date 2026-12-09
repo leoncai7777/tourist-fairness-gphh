@@ -4,7 +4,8 @@ Test evaluation for the multi-objective runs, done once after the search.
 - "final": every rank-1 rule of each NSGP-II run's last generation, and each WSGP run's rule (the
   best rule of the last generation, one per weight), on every test day, replicates 0-4;
 - "curve": the NSGP-II rank-1 rules saved at generations 0, 20, 40, 60, 80, on every test day,
-  replicate 0 only (generation 100 is taken from "final", replicate 0), for the test HV/IGD curves.
+  replicate 0 only (generation 100 is taken from "final", replicate 0), for the test HV/IGD curves;
+- "wsgp_curve": the same for WSGP, the best rule of each weight at generations 0, 20, ..., 80.
 
 Objectives are those of the search, f1 = 1 - R~ and f2 = G~ on the LEAST/POP scaling of the
 training days, averaged over the days (and replicates) of the test set.
@@ -71,6 +72,18 @@ def wsgp_rules():
     return pd.DataFrame(rows)
 
 
+def wsgp_curve_rules():
+    """WSGP: the best rule of each weight and run at generations 0, 20, ..., 80 (100 is the final rule)."""
+    rows = []
+    for w in WEIGHTS:
+        for f in sorted((ROOT / "wsgp" / w).glob("run_*.csv")):
+            d = pd.read_csv(f)
+            for g in CURVE_GENERATIONS:
+                rows.append({"weights": w, "run": int(f.stem[-2:]), "generation": g,
+                             "rule": d.best_rule[d.generation == g].iloc[0]})
+    return pd.DataFrame(rows)
+
+
 def run(texts, replicates, jobs, path):
     texts = sorted(set(texts))
     print(f"{len(texts)} distinct rules x {len(replicates)} replicates x {len(test_eval.test_dates())} days")
@@ -85,7 +98,7 @@ def run(texts, replicates, jobs, path):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--jobs", type=int, default=12)
-    p.add_argument("--part", choices=["final", "curve", "both"], default="both")
+    p.add_argument("--part", choices=["final", "curve", "wsgp_curve", "both"], default="both")
     args = p.parse_args()
     fronts = nsgp_fronts()
     if args.part in ("final", "both"):
@@ -94,6 +107,8 @@ def main():
     if args.part in ("curve", "both"):
         texts = fronts.rule[fronts.generation.isin(CURVE_GENERATIONS)]
         run(texts, [0], args.jobs, OUT / "curve.csv")
+    if args.part == "wsgp_curve":      # added 9 December, for the HV/IGD curves of both methods
+        run(wsgp_curve_rules().rule, [0], args.jobs, OUT / "wsgp_curve.csv")
 
 
 if __name__ == "__main__":

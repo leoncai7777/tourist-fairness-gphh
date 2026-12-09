@@ -13,7 +13,7 @@ NSGP-II test front dominates the single-objective rule, and the best 0.5 f1 + 0.
 against the single-objective rule's test fitness.
 
 Run from the repository root (needs SciPy, environment gphh6):  python3 src/mo_analysis.py
-Writes outputs/mo_test/summary.txt, per_run.csv, curve.csv and outputs/figures/mo_*.png.
+Writes outputs/mo_test/summary.txt, per_run.csv, curve.csv and outputs/figures/multi_objective_*.png.
 """
 
 import json
@@ -24,6 +24,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from matplotlib.colors import to_rgba  # noqa: E402
 from scipy.stats import ranksums  # noqa: E402
 
 import mo_test  # noqa: E402
@@ -117,66 +118,177 @@ def main():
     curve_rows = curves(fronts, final, reference, runs)
     plot_fronts(per_run, nsgp_front, wsgp_front, so, reference)
     plot_curves(curve_rows)
+    plot_final(per_run)
     (mo_test.OUT / "summary.txt").write_text("\n".join(lines) + "\n")
 
 
 def curves(fronts, final, reference, runs):
-    """Test HV and IGD of the rank-1 rules at generations 0, 20, ..., 100 (replicate 0)."""
+    """Test HV and IGD at generations 0, 20, ..., 100 (replicate 0): the NSGP-II rank-1 rules, and for
+    WSGP the non-dominated set of the six weights' best rules at that generation."""
     path = mo_test.OUT / "curve.csv"
     if not path.exists():
         say("curve.csv not found; no curves")
         return None
     curve = test_points(pd.read_csv(path))
     final0 = test_points(pd.read_csv(mo_test.OUT / "final.csv").query("replicate == 0"))
+    wpath = mo_test.OUT / "wsgp_curve.csv"
+    wcurve = test_points(pd.read_csv(wpath)) if wpath.exists() else None
+    wrules = pd.concat([mo_test.wsgp_curve_rules(), mo_test.wsgp_rules().assign(generation=100)])
     rows = []
     for g in mo_test.CURVE_GENERATIONS + [100]:
         points = final0 if g == 100 else curve
         for r in runs:
             F = nondominated(points.loc[fronts.rule[(fronts.run == r) & (fronts.generation == g)]])
-            rows.append({"generation": g, "run": r, "hv": nsgp.hv(F, REF), "igd": nsgp.igd(F, reference)})
+            rows.append({"method": "NSGP-II", "generation": g, "run": r,
+                         "hv": nsgp.hv(F, REF), "igd": nsgp.igd(F, reference)})
+            if wcurve is not None:
+                wp = final0 if g == 100 else wcurve
+                W = nondominated(wp.loc[wrules.rule[(wrules.run == r) & (wrules.generation == g)]])
+                rows.append({"method": "WSGP", "generation": g, "run": r,
+                             "hv": nsgp.hv(W, REF), "igd": nsgp.igd(W, reference)})
     rows = pd.DataFrame(rows)
     rows.to_csv(mo_test.OUT / "curve_hv_igd.csv", index=False)
-    say("Test HV / IGD of the NSGP-II rank-1 rules by generation (replicate 0; median over runs):")
-    for g, d in rows.groupby("generation"):
-        say(f"  generation {g:3d}: HV {d.hv.median():.4f}  IGD {d.igd.median():.4f}")
+    say("Test HV / IGD by generation (replicate 0; median over runs):")
+    for (m, g), d in rows.groupby(["method", "generation"]):
+        say(f"  {m:8} generation {g:3d}: HV {d.hv.median():.4f}  IGD {d.igd.median():.4f}")
     return rows
 
 
+# figure style shared with the single-objective trade-off figure
+BLUE, ORANGE, GREEN, PURPLE, INK, INK2, GRID = ("#257de0", "#f47230", "#2e9e5b", "#7b4fd0", "#191919",
+                                                "#666666", "#e6e6e6")
+plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2,
+                     "ytick.color": INK2, "axes.spines.top": False, "axes.spines.right": False})
+XLABEL = "f2 = scaled Ĝ, unevenness of visits over the sites (lower is fairer)\n0 = LEAST, 1 = POP"
+YLABEL = "f1 = 1 − scaled mean $R_v$, visitor satisfaction\n(lower is more satisfied); 0 = POP, 1 = LEAST"
+
+
+def label(ax, text, xy, dx=8, ha="left"):
+    ax.annotate(text, xy, xytext=(dx, 0), textcoords="offset points", ha=ha, va="center", fontsize=8.5,
+                color=INK, annotation_clip=False, zorder=5,
+                bbox=dict(boxstyle="square,pad=0.15", facecolor="white", edgecolor="none"))
+
+
+def reference_points():
+    """Test (f1, f2) of POP, LEAST, random, real routes (simulated) and the recorded day itself."""
+    import sim
+    b = json.loads((search.OUT / "bounds.json").read_text())
+    s = pd.read_csv(test_eval.OUT / "summary.csv", index_col=0)
+    world = sim.World.load()
+    real_g = np.mean([sim.gini_hat(d.observed.x[d.available]) for d in map(world.day, test_eval.test_dates())])
+    rows = {name: s.loc[key, ["mean_R", "G_hat"]].values for name, key in
+            (("POP", "POP"), ("LEAST", "LEAST"), ("random", "random"), ("real routes (simulated)", "observed order"))}
+    rows["real routes"] = (0.0, real_g)                    # R_v = 0 by definition on the recorded day
+    return {name: nsgp.objectives(r, g, b) for name, (r, g) in rows.items()}
+
+
 def plot_fronts(per_run, nsgp_front, wsgp_front, so, reference):
-    """The run with the median test HV for each method, with the single-objective rule of that run."""
-    fig, ax = plt.subplots(figsize=(6, 5))
-    ax.plot(*reference[np.argsort(reference[:, 0])][:, ::-1].T, color="0.75", lw=1, label="reference front (all runs)")
-    for name, fronts, col, colour, marker in (("NSGP-II", nsgp_front, "nsgp_hv", "#2a6fb0", "o"),
-                                             ("WSGP", wsgp_front, "wsgp_hv", "#d0802a", "s")):
-        r = int(per_run.sort_values(col).run.iloc[len(per_run) // 2])
-        F = fronts[r][np.argsort(fronts[r][:, 0])]
-        ax.plot(*F[:, ::-1].T, marker=marker, ms=4, lw=1, color=colour, label=f"{name}, median-HV run {r}")
-    ax.scatter(so.f2, so.f1, s=12, color="0.2", marker="x", label="single-objective rules (30 runs)")
-    ax.scatter([0, 1], [1, 0], s=40, color="0.2", marker="D")
-    ax.annotate("LEAST", (0, 1), textcoords="offset points", xytext=(6, 4))
-    ax.annotate("POP", (1, 0), textcoords="offset points", xytext=(-8, 6))
-    ax.set_xlabel("f2 = scaled Ĝ, unevenness of visits (lower is fairer); 0 = LEAST, 1 = POP")
-    ax.set_ylabel("f1 = 1 − scaled mean $R_v$, visitor satisfaction\n(lower is more satisfied); 0 = POP, 1 = LEAST")
-    ax.set_title("Test fronts")
-    ax.legend(fontsize=8, frameon=False)
-    ax.spines[["top", "right"]].set_visible(False)
+    """The run with the median test HV for each method, with the 30 single-objective rules, LEAST and POP."""
+    fig, ax = plt.subplots(figsize=(6.4, 4.8))
+    # as in her papers (2019 Fig. 7; 2022 SSCI Fig. 8; 2022 TCYB Fig. 11): the NSGP-II front of the median-HV
+    # run as points joined by lines; the WSGP rules (one per weight) as separate points, not joined
+    r = int(per_run.sort_values("nsgp_hv").run.iloc[len(per_run) // 2])
+    F = nsgp_front[r][np.argsort(nsgp_front[r][:, 1])]
+    ax.plot(F[:, 1], F[:, 0], marker="o", ms=4.5, lw=1.2, color=PURPLE, zorder=3, clip_on=False,
+            label="NSGP-II front (median-HV run)")
+    r = int(per_run.sort_values("wsgp_hv").run.iloc[len(per_run) // 2])
+    W = wsgp_front[r]
+    ax.scatter(W[:, 1], W[:, 0], s=45, marker="^", color=GREEN, edgecolor="white", lw=0.8, zorder=4,
+               clip_on=False, label="WSGP front (median-HV run)")
+    ax.scatter(so.f2, so.f1, s=26, color=BLUE, edgecolor="white", lw=0.8, zorder=2, clip_on=False,
+               label="single-objective GP rules (30 runs)")
+    pts = reference_points()
+    refs = ["POP", "LEAST"]
+    ax.scatter([pts[n][1] for n in refs], [pts[n][0] for n in refs], s=55, marker="s", color=ORANGE,
+               edgecolor="white", lw=1, zorder=4, clip_on=False, label="reference rules")
+    label(ax, "LEAST", (pts["LEAST"][1], pts["LEAST"][0]))
+    label(ax, "POP", (pts["POP"][1], pts["POP"][0]), dx=-8, ha="right")
+    ax.annotate("better", xy=(0.05, 0.05), xytext=(0.2, 0.2), fontsize=8.5, color=INK2, ha="center",
+                arrowprops=dict(arrowstyle="->", color=INK2, lw=1))
+    # some front rules are a little below 0 (more satisfying than POP or more even than LEAST), so the
+    # axes start at -0.1; ticks start at 0
+    ax.set_xlim(-0.1, 1.1)
+    ax.set_ylim(-0.1, 1.1)
+    ax.set_xticks(np.arange(0, 1.01, 0.2))
+    ax.set_yticks(np.arange(0, 1.01, 0.2))
+    ax.set_xlabel(XLABEL)
+    ax.set_ylabel(YLABEL)
+    ax.grid(True, color=GRID, lw=0.6)
+    ax.set_axisbelow(True)
+    ax.legend(frameon=False, fontsize=8, loc="upper right")
+    ax.set_title("Test results: NSGP-II, WSGP and single-objective GP", loc="left", fontsize=10, color=INK)
     fig.tight_layout()
-    fig.savefig(FIG / "mo_fronts.png", dpi=200)
+    fig.savefig(FIG / "multi_objective_test_fronts.png", dpi=200)
+
+
+def half_violins(ax, data, positions, colour, side):
+    """Violins cut in half (left or right of each position), outlined, with the median (solid) and the
+    quartiles (dashed) drawn across the half, as in her split violin plots (2022, 2024)."""
+    parts = ax.violinplot(data, positions=positions, widths=14, showextrema=False)
+    for body, x, d in zip(parts["bodies"], positions, data):
+        v = body.get_paths()[0].vertices
+        v[:, 0] = np.clip(v[:, 0], -np.inf, x) if side == "left" else np.clip(v[:, 0], x, np.inf)
+        body.set_facecolor(to_rgba(colour, 0.45))
+        body.set_edgecolor("#4d4d4d")
+        body.set_linewidth(0.8)
+        body.set_alpha(None)
+        edge = v[np.abs(v[:, 0] - x) > 1e-9]          # the curved side of the half violin
+        edge = edge[np.argsort(edge[:, 1])]
+        for q, style, lw in zip(np.percentile(d, [25, 50, 75]), [(0, (3, 2)), "-", (0, (3, 2))], [0.8, 1.2, 0.8]):
+            xe = np.interp(q, edge[:, 1], edge[:, 0])
+            ax.plot([x, xe], [q, q], color="#333333", lw=lw, ls=style)
 
 
 def plot_curves(rows):
     if rows is None:
         return
-    fig, axes = plt.subplots(1, 2, figsize=(9, 3.6))
-    for ax, col, label in ((axes[0], "hv", "test HV"), (axes[1], "igd", "test IGD")):
-        g = sorted(rows.generation.unique())
-        ax.violinplot([rows[col][rows.generation == x] for x in g], positions=g, widths=12, showmedians=True)
-        ax.set_xlabel("generation")
-        ax.set_ylabel(label)
-        ax.spines[["top", "right"]].set_visible(False)
-    fig.suptitle("NSGP-II rank-1 rules on the test days, 30 runs")
+    fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.6))
+    g = sorted(rows.generation.unique())
+    for ax, col, label_ in ((axes[0], "hv", "Test HV (higher is better)"),
+                            (axes[1], "igd", "Test IGD (lower is better)")):
+        for method, colour, side in (("NSGP-II", PURPLE, "left"), ("WSGP", GREEN, "right")):
+            d = rows[rows.method == method]
+            if len(d):
+                half_violins(ax, [d[col][d.generation == x].values for x in g], g, colour, side)
+        ax.set_xticks(g)
+        ax.set_xlabel("Generation")
+        ax.set_ylabel(label_)
+        ax.yaxis.grid(True, color=GRID, lw=0.6)
+        ax.set_axisbelow(True)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c, alpha=0.45) for c in (PURPLE, GREEN)]
+    fig.legend(handles, ["NSGP-II", "WSGP"], loc="lower center", ncol=2, frameon=False, fontsize=8.5)
+    fig.suptitle("Test HV and IGD over generations (30 runs; solid = median, dashed = quartiles)",
+                 x=0.01, ha="left", fontsize=10, color=INK)
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig.savefig(FIG / "multi_objective_hv_igd.png", dpi=200)
+
+
+def plot_final(per_run):
+    """Final test HV and IGD of the two methods over 30 runs: violins with a box plot inside, as in her
+    2024 paper (Figs. 9 and 10)."""
+    fig, axes = plt.subplots(1, 2, figsize=(6.4, 3.4))
+    for ax, cols, label_ in ((axes[0], ("nsgp_hv", "wsgp_hv"), "Test HV (higher is better)"),
+                             (axes[1], ("nsgp_igd", "wsgp_igd"), "Test IGD (lower is better)")):
+        data = [per_run[c].values for c in cols]
+        parts = ax.violinplot(data, positions=[1, 2], widths=0.7, showextrema=False)
+        for body, colour in zip(parts["bodies"], (PURPLE, GREEN)):
+            body.set_facecolor(to_rgba(colour, 0.25))
+            body.set_edgecolor(colour)
+            body.set_linewidth(1.2)
+            body.set_alpha(None)
+        bp = ax.boxplot(data, positions=[1, 2], widths=0.18, patch_artist=True, showfliers=True,
+                        medianprops=dict(color=INK, lw=1.2), flierprops=dict(marker="o", ms=3, mec=INK2))
+        for box, colour in zip(bp["boxes"], (PURPLE, GREEN)):
+            box.set_facecolor("white")
+            box.set_edgecolor(colour)
+        ax.set_xticks([1, 2], ["NSGP-II", "WSGP"])
+        ax.set_ylabel(label_)
+        ax.yaxis.grid(True, color=GRID, lw=0.6)
+        ax.set_axisbelow(True)
+    fig.suptitle("Final test HV and IGD (30 runs; Wilcoxon rank-sum p < 0.001 for both)",
+                 x=0.01, ha="left", fontsize=10, color=INK)
     fig.tight_layout()
-    fig.savefig(FIG / "mo_curves.png", dpi=200)
+    fig.savefig(FIG / "multi_objective_final_hv_igd.png", dpi=200)
 
 
 if __name__ == "__main__":

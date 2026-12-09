@@ -51,7 +51,7 @@ Run from the repository root.
 4. Convergence curve and check: `python3 src/figures.py`
 5. WSGP, one folder per weight: `python3 src/search.py --runs 1-30 --jobs 12 --weights 0.2,0.8 --out outputs/wsgp/w0.2_0.8` (and 0,1; 0.4,0.6; 0.6,0.4; 0.8,0.2; 1,0)
 6. NSGP-II, 30 runs (about 2.5 hours with 12 processes): `python3 src/nsgp.py --runs 1-30 --jobs 12`
-7. Multi-objective test (about 2.7 hours) and analysis: `python3 src/mo_test.py --jobs 12`, then `python3 src/mo_analysis.py`
+7. Multi-objective test (about 2.7 hours) and analysis: `python3 src/mo_test.py --jobs 12`, `python3 src/mo_test.py --part wsgp_curve` (about 5 minutes), then `python3 src/mo_analysis.py`
 
 Each day, rule and replicate gives the same result on every rerun.
 
@@ -69,7 +69,7 @@ All runs use population 500 and 100 generations. The single-objective run was re
 | `outputs/wsgp/w*_*/` | WSGP: settings and final rules for each of the six weights |
 | `outputs/nsgp/fronts_XX.csv`, `monitor_XX.csv` | NSGP-II: rank-1 rules at generations 0, 20, ..., 100; rank-1 rules on the 10 monitor days every 10 generations |
 | `outputs/mo_test/` | Test objectives of every front and WSGP rule; `summary.txt`, `per_run.csv`, `curve_hv_igd.csv` |
-| `outputs/figures/mo_fronts.png`, `mo_curves.png` | Test fronts of the median-HV run of each method; test HV and IGD by generation |
+| `outputs/figures/multi_objective_test_fronts.png`, `multi_objective_hv_igd.png`, `multi_objective_final_hv_igd.png` | Test fronts of the median-HV run of each method; test HV and IGD of both methods by generation (replicate 0); final test HV and IGD |
 | `outputs/formal_log.txt`, `nsgp_formal_log.txt`, `mo_test_log.txt` | Logs of the runs |
 | `outputs/pop500_old_mutation/`, `outputs/pop200/`, `outputs/gen50/` | Earlier single-objective runs with the old mutation: population 500; population 200 (`test/summary_last_generation.csv` has the last generation's best); population 200 with 50 generations |
 

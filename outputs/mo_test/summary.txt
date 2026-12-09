@@ -14,10 +14,16 @@ NSGP-II vs single-objective GP (0.5/0.5):
   single-objective rule dominated by the NSGP-II test front in 27 of 30 runs (median 6 dominating rules)
   0.5 f1 + 0.5 f2 (lower is better): NSGP-II best on front 0.3153 (0.0076) vs single-objective 0.3576 (0.0232); rank-sum p = 6.37e-11 (NSGP-II best on front better)
   note: the NSGP-II value is picked on the test set from the whole front, the single-objective value is one rule fixed before testing
-Test HV / IGD of the NSGP-II rank-1 rules by generation (replicate 0; median over runs):
-  generation   0: HV 0.7127  IGD 0.1664
-  generation  20: HV 0.9311  IGD 0.0629
-  generation  40: HV 0.9739  IGD 0.0378
-  generation  60: HV 0.9904  IGD 0.0292
-  generation  80: HV 0.9964  IGD 0.0259
-  generation 100: HV 1.0109  IGD 0.0190
+Test HV / IGD by generation (replicate 0; median over runs):
+  NSGP-II  generation   0: HV 0.7127  IGD 0.1664
+  NSGP-II  generation  20: HV 0.9311  IGD 0.0629
+  NSGP-II  generation  40: HV 0.9739  IGD 0.0378
+  NSGP-II  generation  60: HV 0.9904  IGD 0.0292
+  NSGP-II  generation  80: HV 0.9964  IGD 0.0259
+  NSGP-II  generation 100: HV 1.0109  IGD 0.0190
+  WSGP     generation   0: HV 0.5303  IGD 0.2582
+  WSGP     generation  20: HV 0.6072  IGD 0.2526
+  WSGP     generation  40: HV 0.6528  IGD 0.2349
+  WSGP     generation  60: HV 0.6894  IGD 0.2176
+  WSGP     generation  80: HV 0.6925  IGD 0.2101
+  WSGP     generation 100: HV 0.6881  IGD 0.2192
